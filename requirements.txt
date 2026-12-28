@@ -1,7 +1,7 @@
 streamlit
 tensorflow
 gensim
-scikit-learn
 numpy
 pandas
-joblib
+scikit-learn
+nltk

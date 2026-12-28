@@ -1,4 +1,3 @@
-
 import os
 import re
 import html
@@ -147,7 +146,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 MODEL_DIR = os.path.join(
     BASE_DIR,
-    "airline_complaint_model"
+    "airline_complaint_model_Word2Vec"
 )
 
 

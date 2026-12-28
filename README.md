@@ -6,9 +6,9 @@ The application allows users to enter airline complaints in natural language and
 
 ## 🚀 Live Application
 
-**Try the application here:**
+Try AeroNLP here:
 
-[Airline Complaint Intelligence – Live Streamlit App](https://aeronlp-airline-complaint-intelligenceword2vec-ann-2tfv8wds9bf.streamlit.app/)
+[**Open AeroNLP – Airline Complaint Intelligence**](https://aeronlp-airline-complaint-intelligenceword2vec-ann-2tfv8wds9bf.streamlit.app/)
 
 ## 📌 Project Overview
 

@@ -2,6 +2,7 @@
 import os
 import re
 import html
+import textwrap
 import joblib
 import streamlit as st
 import pandas as pd
@@ -45,28 +46,39 @@ html, body, [class*="css"] {
     background-color: #f5f7fb;
 }
 
-/* MAIN CONTENT TEXT */
+/* MAIN CONTENT */
 
-.stApp section[data-testid="stMain"] {
+[data-testid="stAppViewContainer"] {
+    background-color: #f5f7fb;
+}
+
+[data-testid="stMain"] {
+    background-color: #f5f7fb;
     color: #1e293b !important;
 }
 
-.stApp section[data-testid="stMain"] .stMarkdown,
-.stApp section[data-testid="stMain"] .stMarkdown p,
-.stApp section[data-testid="stMain"] .stMarkdown li,
-.stApp section[data-testid="stMain"] .stMarkdown ol,
-.stApp section[data-testid="stMain"] .stMarkdown ul,
-.stApp section[data-testid="stMain"] .stMarkdown strong,
-.stApp section[data-testid="stMain"] .stMarkdown b {
+/* FORCE DARK TEXT IN MAIN CONTENT */
+
+[data-testid="stMain"] .stMarkdown,
+[data-testid="stMain"] .stMarkdownContainer,
+[data-testid="stMain"] .stMarkdown p,
+[data-testid="stMain"] .stMarkdown li,
+[data-testid="stMain"] .stMarkdown ol,
+[data-testid="stMain"] .stMarkdown ul,
+[data-testid="stMain"] .stMarkdown strong,
+[data-testid="stMain"] .stMarkdown b,
+[data-testid="stMain"] .stText,
+[data-testid="stMain"] label {
     color: #1e293b !important;
+    opacity: 1 !important;
 }
 
 /* HEADINGS */
 
-.stApp section[data-testid="stMain"] h1,
-.stApp section[data-testid="stMain"] h2,
-.stApp section[data-testid="stMain"] h3,
-.stApp section[data-testid="stMain"] h4 {
+[data-testid="stMain"] h1,
+[data-testid="stMain"] h2,
+[data-testid="stMain"] h3,
+[data-testid="stMain"] h4 {
     color: #14213d !important;
     font-weight: 700;
 }
@@ -74,7 +86,11 @@ html, body, [class*="css"] {
 /* SIDEBAR */
 
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #101c3a 0%, #1c3159 100%);
+    background: linear-gradient(
+        180deg,
+        #101c3a 0%,
+        #1c3159 100%
+    );
 }
 
 [data-testid="stSidebar"] * {
@@ -111,7 +127,7 @@ html, body, [class*="css"] {
 /* METRIC CARDS */
 
 .metric-card {
-    background: white;
+    background: #ffffff;
     padding: 22px;
     border-radius: 14px;
     border: 1px solid #e8edf5;
@@ -134,7 +150,7 @@ html, body, [class*="css"] {
 /* RESULT CARD */
 
 .result-card {
-    background: white;
+    background: #ffffff;
     padding: 25px;
     border-radius: 15px;
     border: 1px solid #e2e8f0;
@@ -156,7 +172,7 @@ html, body, [class*="css"] {
 /* INFORMATION CARDS */
 
 .info-card {
-    background: white;
+    background: #ffffff;
     padding: 20px;
     border-radius: 12px;
     border: 1px solid #e2e8f0;
@@ -171,19 +187,25 @@ html, body, [class*="css"] {
 
 /* INPUT FIELDS */
 
-.stApp section[data-testid="stMain"] textarea,
-.stApp section[data-testid="stMain"] input {
+[data-testid="stMain"] textarea,
+[data-testid="stMain"] input {
+    color: #1e293b !important;
+    background-color: #ffffff !important;
+}
+
+[data-testid="stMain"] label {
     color: #1e293b !important;
 }
 
-.stApp section[data-testid="stMain"] label,
-.stApp section[data-testid="stMain"] [data-testid="stWidgetLabel"] {
+/* SELECT BOX */
+
+[data-testid="stMain"] [data-baseweb="select"] {
     color: #1e293b !important;
 }
 
 /* DATAFRAMES */
 
-.stApp section[data-testid="stMain"] [data-testid="stDataFrame"] {
+[data-testid="stMain"] [data-testid="stDataFrame"] {
     color: #1e293b !important;
 }
 
@@ -191,7 +213,7 @@ html, body, [class*="css"] {
 
 div.stButton > button {
     background: #1d4ed8;
-    color: white !important;
+    color: #ffffff !important;
     border: none;
     border-radius: 9px;
     padding: 10px 22px;
@@ -200,21 +222,21 @@ div.stButton > button {
 
 div.stButton > button:hover {
     background: #1e40af;
-    color: white !important;
-}
-
-/* EXPANDER */
-
-.stApp section[data-testid="stMain"] [data-testid="stExpander"] {
-    color: #1e293b !important;
+    color: #ffffff !important;
 }
 
 /* DOWNLOAD BUTTON */
 
-.stApp section[data-testid="stMain"] .stDownloadButton button {
+[data-testid="stMain"] .stDownloadButton button {
     background: #1d4ed8;
-    color: white !important;
+    color: #ffffff !important;
     border-radius: 9px;
+}
+
+/* EXPANDER */
+
+[data-testid="stMain"] [data-testid="stExpander"] {
+    color: #1e293b !important;
 }
 
 /* FOOTER */
@@ -557,15 +579,26 @@ if page == "Dashboard":
         unsafe_allow_html=True
     )
 
-    st.markdown("""
-    This project uses Natural Language Processing and an
-    Artificial Neural Network to automatically classify
-    airline customer complaints.
+    st.markdown(
+        """
+        <div style="
+            color: #334155;
+            font-size: 15px;
+            line-height: 1.8;
+        ">
+            This project uses Natural Language Processing and an
+            Artificial Neural Network to automatically classify
+            airline customer complaints.
 
-    Customers can enter their complaint as natural language.
-    The system processes the text, generates Word2Vec sentence
-    embeddings, and predicts the most relevant complaint category.
-    """)
+            <br><br>
+
+            Customers can enter their complaint as natural language.
+            The system processes the text, generates Word2Vec sentence
+            embeddings, and predicts the most relevant complaint category.
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
     st.markdown(
         '<div class="section-title">Complaint Categories</div>',
@@ -915,19 +948,35 @@ elif page == "About Project":
         unsafe_allow_html=True
     )
 
+    # PROJECT OBJECTIVE
+
     st.markdown(
         '<div class="section-title">Project Objective</div>',
         unsafe_allow_html=True
     )
 
-    st.write("""
-    The objective of this project is to automatically classify
-    airline customer complaints into predefined categories
-    using Natural Language Processing and Artificial Neural Networks.
+    st.markdown(
+        """
+        <div style="
+            color: #334155;
+            font-size: 15px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        ">
+            The objective of this project is to automatically classify
+            airline customer complaints into predefined categories
+            using Natural Language Processing and Artificial Neural Networks.
 
-    This system helps organize customer feedback and identify
-    the type of issue reported by passengers.
-    """)
+            <br><br>
+
+            This system helps organize customer feedback and identify
+            the type of issue reported by passengers.
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    # TECHNOLOGIES USED
 
     st.markdown(
         '<div class="section-title">Technologies Used</div>',
@@ -961,69 +1010,123 @@ elif page == "About Project":
         hide_index=True
     )
 
+    # PROJECT WORKFLOW
+
     st.markdown(
         '<div class="section-title">Project Workflow</div>',
         unsafe_allow_html=True
     )
 
     workflow_steps = [
-        ("1", "Complaint Input", "User enters an airline complaint."),
-        ("2", "Text Cleaning", "Removes URLs, mentions, numbers, special characters, and unnecessary spaces."),
-        ("3", "Tokenization", "Converts the cleaned sentence into tokens."),
-        ("4", "Stopword Removal", "Removes common English stopwords while preserving negation words."),
-        ("5", "Word2Vec Embedding", "Converts words into numerical vectors."),
-        ("6", "Sentence Vector", "Calculates the mean of available word vectors."),
-        ("7", "Feature Scaling", "Applies the saved StandardScaler."),
-        ("8", "ANN Classification", "Predicts probabilities for the five complaint categories."),
-        ("9", "Final Output", "Displays the predicted category and confidence score.")
+        (
+            "1",
+            "Complaint Input",
+            "User enters an airline complaint."
+        ),
+        (
+            "2",
+            "Text Cleaning",
+            "Removes URLs, mentions, numbers, special characters, and unnecessary spaces."
+        ),
+        (
+            "3",
+            "Tokenization",
+            "Converts the cleaned sentence into tokens."
+        ),
+        (
+            "4",
+            "Stopword Removal",
+            "Removes common English stopwords while preserving negation words."
+        ),
+        (
+            "5",
+            "Word2Vec Embedding",
+            "Converts words into numerical vectors."
+        ),
+        (
+            "6",
+            "Sentence Vector",
+            "Calculates the mean of available word vectors."
+        ),
+        (
+            "7",
+            "Feature Scaling",
+            "Applies the saved StandardScaler."
+        ),
+        (
+            "8",
+            "ANN Classification",
+            "Predicts probabilities for the five complaint categories."
+        ),
+        (
+            "9",
+            "Final Output",
+            "Displays the predicted category and confidence score."
+        )
     ]
 
     for number, heading, description in workflow_steps:
 
-        st.markdown(
-            f"""
+        workflow_html = textwrap.dedent(f"""
             <div style="
                 display: flex;
                 align-items: flex-start;
-                background: #ffffff;
+                background-color: #ffffff;
                 border: 1px solid #dbe3ef;
                 border-left: 5px solid #2563eb;
-                border-radius: 10px;
-                padding: 16px 18px;
-                margin-bottom: 12px;
-                box-shadow: 0 2px 7px rgba(0,0,0,0.035);
+                border-radius: 12px;
+                padding: 18px;
+                margin-bottom: 14px;
+                width: 100%;
+                box-sizing: border-box;
             ">
+
                 <div style="
-                    min-width: 34px;
-                    height: 34px;
-                    background: #dbeafe;
+                    min-width: 36px;
+                    height: 36px;
+                    background-color: #dbeafe;
                     color: #1d4ed8;
                     border-radius: 50%;
                     display: flex;
                     align-items: center;
                     justify-content: center;
+                    font-size: 16px;
                     font-weight: 800;
-                    margin-right: 15px;
-                ">{number}</div>
+                    margin-right: 16px;
+                ">
+                    {number}
+                </div>
 
-                <div>
+                <div style="flex: 1;">
+
                     <div style="
                         color: #172554;
                         font-size: 16px;
                         font-weight: 700;
-                        margin-bottom: 5px;
-                    ">{heading}</div>
+                        margin-bottom: 6px;
+                    ">
+                        {heading}
+                    </div>
 
                     <div style="
                         color: #475569;
                         font-size: 14px;
                         line-height: 1.6;
-                    ">{description}</div>
+                    ">
+                        {description}
+                    </div>
+
                 </div>
+
             </div>
-            """,
+        """)
+
+        st.markdown(
+            workflow_html,
             unsafe_allow_html=True
         )
+
+    # ANN ARCHITECTURE
 
     st.markdown(
         '<div class="section-title">ANN Architecture</div>',
@@ -1057,6 +1160,8 @@ elif page == "About Project":
         hide_index=True
     )
 
+    # MODEL EVALUATION
+
     st.markdown(
         '<div class="section-title">Model Evaluation</div>',
         unsafe_allow_html=True
@@ -1089,3 +1194,4 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+

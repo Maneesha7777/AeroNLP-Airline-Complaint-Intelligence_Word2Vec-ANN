@@ -2,7 +2,6 @@
 import os
 import re
 import html
-import textwrap
 import joblib
 import streamlit as st
 import pandas as pd
@@ -20,7 +19,7 @@ from tensorflow.keras.models import load_model
 # =========================================================
 
 st.set_page_config(
-    page_title="Airline Complaint Classifier",
+    page_title="AeroNLP - Airline Complaint Intelligence",
     page_icon="✈️",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -28,7 +27,7 @@ st.set_page_config(
 
 
 # =========================================================
-# 2. CUSTOM CSS
+# 2. CUSTOM CSS - FIXED TEXT VISIBILITY
 # =========================================================
 
 st.markdown("""
@@ -36,7 +35,7 @@ st.markdown("""
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-/* GENERAL APPLICATION */
+/* GLOBAL FONT AND BACKGROUND */
 
 html, body, [class*="css"] {
     font-family: 'Inter', sans-serif;
@@ -46,7 +45,7 @@ html, body, [class*="css"] {
     background-color: #f5f7fb;
 }
 
-/* MAIN CONTENT */
+/* MAIN CONTENT TEXT COLORS */
 
 [data-testid="stAppViewContainer"] {
     background-color: #f5f7fb;
@@ -54,23 +53,15 @@ html, body, [class*="css"] {
 
 [data-testid="stMain"] {
     background-color: #f5f7fb;
-    color: #1e293b !important;
 }
 
-/* FORCE DARK TEXT IN MAIN CONTENT */
-
-[data-testid="stMain"] .stMarkdown,
-[data-testid="stMain"] .stMarkdownContainer,
-[data-testid="stMain"] .stMarkdown p,
-[data-testid="stMain"] .stMarkdown li,
-[data-testid="stMain"] .stMarkdown ol,
-[data-testid="stMain"] .stMarkdown ul,
-[data-testid="stMain"] .stMarkdown strong,
-[data-testid="stMain"] .stMarkdown b,
-[data-testid="stMain"] .stText,
-[data-testid="stMain"] label {
-    color: #1e293b !important;
-    opacity: 1 !important;
+[data-testid="stMain"] p,
+[data-testid="stMain"] span,
+[data-testid="stMain"] label,
+[data-testid="stMain"] li,
+[data-testid="stMain"] div,
+[data-testid="stMain"] small {
+    color: #263449;
 }
 
 /* HEADINGS */
@@ -80,24 +71,34 @@ html, body, [class*="css"] {
 [data-testid="stMain"] h3,
 [data-testid="stMain"] h4 {
     color: #14213d !important;
-    font-weight: 700;
+    font-weight: 750;
 }
 
 /* SIDEBAR */
 
 [data-testid="stSidebar"] {
-    background: linear-gradient(
-        180deg,
-        #101c3a 0%,
-        #1c3159 100%
-    );
+    background: linear-gradient(180deg, #101c3a 0%, #1c3159 100%);
 }
 
 [data-testid="stSidebar"] * {
-    color: white !important;
+    color: #ffffff !important;
 }
 
-/* MAIN TITLE */
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    color: #ffffff !important;
+}
+
+/* SIDEBAR RADIO BUTTONS */
+
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    color: #ffffff !important;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] p {
+    color: #ffffff !important;
+}
+
+/* TITLES */
 
 .main-title {
     font-size: 34px;
@@ -106,21 +107,19 @@ html, body, [class*="css"] {
     margin-bottom: 5px;
 }
 
-/* SUBTITLE */
-
 .subtitle {
-    color: #64748b !important;
+    color: #52627a !important;
     font-size: 15px;
     margin-bottom: 25px;
 }
 
-/* SECTION TITLE */
+/* SECTION TITLES */
 
 .section-title {
     font-size: 22px;
-    font-weight: 700;
+    font-weight: 750;
     color: #172554 !important;
-    margin-top: 20px;
+    margin-top: 25px;
     margin-bottom: 15px;
 }
 
@@ -130,21 +129,42 @@ html, body, [class*="css"] {
     background: #ffffff;
     padding: 22px;
     border-radius: 14px;
-    border: 1px solid #e8edf5;
+    border: 1px solid #dce4ef;
     box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+    min-height: 115px;
 }
 
 .metric-label {
-    color: #64748b !important;
+    color: #52627a !important;
     font-size: 14px;
     font-weight: 600;
 }
 
 .metric-value {
     color: #172554 !important;
-    font-size: 30px;
+    font-size: 29px;
     font-weight: 800;
     margin-top: 8px;
+}
+
+/* INFO CARDS */
+
+.info-card {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #dce4ef;
+    margin-bottom: 15px;
+    min-height: 125px;
+    text-align: center;
+}
+
+.info-card h2 {
+    color: #172554 !important;
+}
+
+.info-card b {
+    color: #172554 !important;
 }
 
 /* RESULT CARD */
@@ -153,98 +173,109 @@ html, body, [class*="css"] {
     background: #ffffff;
     padding: 25px;
     border-radius: 15px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #dce4ef;
     margin-top: 15px;
 }
 
 .result-category {
     color: #172554 !important;
-    font-size: 26px;
+    font-size: 27px;
     font-weight: 800;
 }
 
 .result-confidence {
-    color: #0f766e !important;
+    color: #087f5b !important;
     font-size: 19px;
     font-weight: 700;
-}
-
-/* INFORMATION CARDS */
-
-.info-card {
-    background: #ffffff;
-    padding: 20px;
-    border-radius: 12px;
-    border: 1px solid #e2e8f0;
-    margin-bottom: 15px;
-    color: #1e293b !important;
-}
-
-.info-card b,
-.info-card h2 {
-    color: #172554 !important;
-}
-
-/* INPUT FIELDS */
-
-[data-testid="stMain"] textarea,
-[data-testid="stMain"] input {
-    color: #1e293b !important;
-    background-color: #ffffff !important;
-}
-
-[data-testid="stMain"] label {
-    color: #1e293b !important;
-}
-
-/* SELECT BOX */
-
-[data-testid="stMain"] [data-baseweb="select"] {
-    color: #1e293b !important;
-}
-
-/* DATAFRAMES */
-
-[data-testid="stMain"] [data-testid="stDataFrame"] {
-    color: #1e293b !important;
 }
 
 /* BUTTONS */
 
 div.stButton > button {
-    background: #1d4ed8;
+    background: #1d4ed8 !important;
     color: #ffffff !important;
-    border: none;
+    border: none !important;
     border-radius: 9px;
     padding: 10px 22px;
-    font-weight: 600;
+    font-weight: 650;
+}
+
+div.stButton > button p {
+    color: #ffffff !important;
 }
 
 div.stButton > button:hover {
-    background: #1e40af;
+    background: #1e40af !important;
     color: #ffffff !important;
 }
 
 /* DOWNLOAD BUTTON */
 
-[data-testid="stMain"] .stDownloadButton button {
-    background: #1d4ed8;
+div.stDownloadButton > button {
+    background: #0f766e !important;
     color: #ffffff !important;
     border-radius: 9px;
 }
 
-/* EXPANDER */
+div.stDownloadButton > button p {
+    color: #ffffff !important;
+}
 
-[data-testid="stMain"] [data-testid="stExpander"] {
-    color: #1e293b !important;
+/* INPUTS */
+
+[data-testid="stTextArea"] textarea,
+[data-testid="stTextInput"] input {
+    color: #172554 !important;
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+[data-testid="stSelectbox"] div[data-baseweb="select"] {
+    background-color: #ffffff;
+}
+
+[data-testid="stSelectbox"] div[data-baseweb="select"] * {
+    color: #172554 !important;
+}
+
+/* DATAFRAMES */
+
+[data-testid="stDataFrame"] {
+    background-color: #ffffff;
+}
+
+/* EXPANDERS */
+
+[data-testid="stExpander"] {
+    background-color: #ffffff;
+    border: 1px solid #dce4ef;
+    border-radius: 10px;
+}
+
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary span {
+    color: #172554 !important;
+}
+
+/* ALERTS */
+
+[data-testid="stAlert"] p {
+    color: #263449 !important;
+}
+
+/* DIVIDER */
+
+hr {
+    border-color: #dce4ef;
 }
 
 /* FOOTER */
 
-.footer-text {
+.footer {
     text-align: center;
-    color: #64748b !important;
-    padding: 10px;
+    color: #52627a !important;
+    padding: 15px;
+    font-size: 13px;
 }
 
 </style>
@@ -288,23 +319,40 @@ download_nltk_resources()
 def load_trained_models():
 
     ann_model = load_model(
-        os.path.join(MODEL_DIR, "fixed_ann_model.keras"),
+        os.path.join(
+            MODEL_DIR,
+            "fixed_ann_model.keras"
+        ),
         compile=False
     )
 
     word2vec_model = Word2Vec.load(
-        os.path.join(MODEL_DIR, "word2vec.model")
+        os.path.join(
+            MODEL_DIR,
+            "word2vec.model"
+        )
     )
 
     scaler = joblib.load(
-        os.path.join(MODEL_DIR, "scaler.pkl")
+        os.path.join(
+            MODEL_DIR,
+            "scaler.pkl"
+        )
     )
 
     label_encoder = joblib.load(
-        os.path.join(MODEL_DIR, "label_encoder.pkl")
+        os.path.join(
+            MODEL_DIR,
+            "label_encoder.pkl"
+        )
     )
 
-    return ann_model, word2vec_model, scaler, label_encoder
+    return (
+        ann_model,
+        word2vec_model,
+        scaler,
+        label_encoder
+    )
 
 
 # =========================================================
@@ -315,9 +363,12 @@ try:
 
     with st.spinner("Loading trained AI models..."):
 
-        ann_model, word2vec_model, scaler, label_encoder = (
-            load_trained_models()
-        )
+        (
+            ann_model,
+            word2vec_model,
+            scaler,
+            label_encoder
+        ) = load_trained_models()
 
     models_loaded = True
 
@@ -338,11 +389,16 @@ except Exception as e:
 
 stop_words = set(stopwords.words("english"))
 
-# Preserve negation words because they can change complaint meaning.
+# Preserve negation words.
 
 negation_words = {
-    "no", "nor", "not", "never",
-    "dont", "cant", "cannot"
+    "no",
+    "nor",
+    "not",
+    "never",
+    "dont",
+    "cant",
+    "cannot"
 }
 
 stop_words = stop_words - negation_words
@@ -354,7 +410,11 @@ def clean_text(text):
 
     text = html.unescape(text)
 
-    text = re.sub(r'\bamp\b', 'and', text)
+    text = re.sub(
+        r'\bamp\b',
+        'and',
+        text
+    )
 
     text = re.sub(
         r'http\S+|www\S+',
@@ -435,6 +495,11 @@ def predict_complaint(complaint):
 
     tokens = preprocess_text(complaint)
 
+    if len(tokens) == 0:
+        raise ValueError(
+            "No valid words found after text preprocessing."
+        )
+
     sentence_vector = get_sentence_vector(tokens)
 
     sentence_vector = sentence_vector.reshape(1, -1)
@@ -513,17 +578,15 @@ with st.sidebar:
 
     st.markdown("### Model Information")
 
-    st.markdown(
-        """
-        **Algorithm:** ANN
+    st.markdown("""
+    **Algorithm:** ANN
 
-        **NLP Technique:** Word2Vec
+    **NLP Technique:** Word2Vec
 
-        **Output Classes:** 5
+    **Output Classes:** 5
 
-        **Embedding Size:** 100
-        """
-    )
+    **Embedding Size:** 100
+    """)
 
     st.markdown("---")
 
@@ -579,26 +642,15 @@ if page == "Dashboard":
         unsafe_allow_html=True
     )
 
-    st.markdown(
-        """
-        <div style="
-            color: #334155;
-            font-size: 15px;
-            line-height: 1.8;
-        ">
-            This project uses Natural Language Processing and an
-            Artificial Neural Network to automatically classify
-            airline customer complaints.
+    st.write("""
+    This project uses Natural Language Processing and an
+    Artificial Neural Network to automatically classify
+    airline customer complaints.
 
-            <br><br>
-
-            Customers can enter their complaint as natural language.
-            The system processes the text, generates Word2Vec sentence
-            embeddings, and predicts the most relevant complaint category.
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    Customers can enter their complaint as natural language.
+    The system processes the text, generates Word2Vec sentence
+    embeddings, and predicts the most relevant complaint category.
+    """)
 
     st.markdown(
         '<div class="section-title">Complaint Categories</div>',
@@ -678,19 +730,24 @@ elif page == "Complaint Classifier":
 
     sample_complaints = {
         "Select a sample complaint": "",
+
         "Delayed flight": (
             "My flight was delayed for several hours "
             "and nobody informed us."
         ),
+
         "Lost luggage": (
             "The airline lost my luggage and I cannot find it."
         ),
+
         "Customer service": (
             "Customer support never responds to my refund requests."
         ),
+
         "Cancelled flight": (
             "My flight was cancelled without any prior notice."
         ),
+
         "Bad flight experience": (
             "The flight experience was terrible and the "
             "service was very disappointing."
@@ -702,16 +759,14 @@ elif page == "Complaint Classifier":
         list(sample_complaints.keys())
     )
 
-    default_text = sample_complaints[selected_sample]
-
     complaint = st.text_area(
         "Enter your complaint",
-        value=default_text,
+        value=sample_complaints[selected_sample],
         height=150,
         placeholder="Example: My flight was delayed and the airline did not provide any updates..."
     )
 
-    col1, col2 = st.columns([1, 1])
+    col1, col2 = st.columns(2)
 
     with col1:
 
@@ -723,7 +778,7 @@ elif page == "Complaint Classifier":
     with col2:
 
         clear_button = st.button(
-            "Clear",
+            "Clear Result",
             use_container_width=True
         )
 
@@ -747,9 +802,12 @@ elif page == "Complaint Classifier":
 
                 with st.spinner("Analyzing your complaint..."):
 
-                    category, confidence, probability_data, tokens = (
-                        predict_complaint(complaint)
-                    )
+                    (
+                        category,
+                        confidence,
+                        probability_data,
+                        tokens
+                    ) = predict_complaint(complaint)
 
                 result = {
                     "Complaint": complaint,
@@ -790,7 +848,7 @@ elif page == "Complaint Classifier":
             f"""
             <div class="result-card">
                 <div class="metric-label">PREDICTED COMPLAINT CATEGORY</div>
-                <div class="result-category">{result["Category"]}</div>
+                <div class="result-category">{html.escape(str(result["Category"]))}</div>
                 <br>
                 <div class="result-confidence">
                     Confidence: {result["Confidence"]:.2f}%
@@ -948,35 +1006,19 @@ elif page == "About Project":
         unsafe_allow_html=True
     )
 
-    # PROJECT OBJECTIVE
-
     st.markdown(
         '<div class="section-title">Project Objective</div>',
         unsafe_allow_html=True
     )
 
-    st.markdown(
-        """
-        <div style="
-            color: #334155;
-            font-size: 15px;
-            line-height: 1.8;
-            margin-bottom: 20px;
-        ">
-            The objective of this project is to automatically classify
-            airline customer complaints into predefined categories
-            using Natural Language Processing and Artificial Neural Networks.
+    st.write("""
+    The objective of this project is to automatically classify
+    airline customer complaints into predefined categories
+    using Natural Language Processing and Artificial Neural Networks.
 
-            <br><br>
-
-            This system helps organize customer feedback and identify
-            the type of issue reported by passengers.
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    # TECHNOLOGIES USED
+    This system helps organize customer feedback and identify
+    the type of issue reported by passengers.
+    """)
 
     st.markdown(
         '<div class="section-title">Technologies Used</div>',
@@ -993,6 +1035,7 @@ elif page == "About Project":
             "Scikit-learn",
             "Streamlit"
         ],
+
         "Purpose": [
             "Programming language",
             "Text preprocessing and tokenization",
@@ -1010,121 +1053,75 @@ elif page == "About Project":
         hide_index=True
     )
 
-    # PROJECT WORKFLOW
+    # PROJECT WORKFLOW - NATIVE STREAMLIT COMPONENTS
 
     st.markdown(
         '<div class="section-title">Project Workflow</div>',
         unsafe_allow_html=True
     )
 
-    workflow_steps = [
+    workflow = [
         (
-            "1",
             "Complaint Input",
-            "User enters an airline complaint."
+            "User enters an airline complaint in natural language."
         ),
+
         (
-            "2",
             "Text Cleaning",
             "Removes URLs, mentions, numbers, special characters, and unnecessary spaces."
         ),
+
         (
-            "3",
             "Tokenization",
-            "Converts the cleaned sentence into tokens."
+            "Converts the cleaned sentence into individual words."
         ),
+
         (
-            "4",
             "Stopword Removal",
             "Removes common English stopwords while preserving negation words."
         ),
+
         (
-            "5",
             "Word2Vec Embedding",
-            "Converts words into numerical vectors."
+            "Converts words into numerical vectors using the trained Word2Vec model."
         ),
+
         (
-            "6",
             "Sentence Vector",
-            "Calculates the mean of available word vectors."
+            "Calculates the mean of available word vectors to represent the complaint."
         ),
+
         (
-            "7",
             "Feature Scaling",
-            "Applies the saved StandardScaler."
+            "Transforms the sentence vector using the saved StandardScaler."
         ),
+
         (
-            "8",
             "ANN Classification",
-            "Predicts probabilities for the five complaint categories."
+            "The trained Artificial Neural Network predicts probabilities for five categories."
         ),
+
         (
-            "9",
-            "Final Output",
-            "Displays the predicted category and confidence score."
+            "Final Prediction",
+            "Displays the predicted complaint category and its confidence score."
         )
     ]
 
-    for number, heading, description in workflow_steps:
+    for i, (title, description) in enumerate(workflow, start=1):
 
-        workflow_html = textwrap.dedent(f"""
-            <div style="
-                display: flex;
-                align-items: flex-start;
-                background-color: #ffffff;
-                border: 1px solid #dbe3ef;
-                border-left: 5px solid #2563eb;
-                border-radius: 12px;
-                padding: 18px;
-                margin-bottom: 14px;
-                width: 100%;
-                box-sizing: border-box;
-            ">
+        with st.container(border=True):
 
-                <div style="
-                    min-width: 36px;
-                    height: 36px;
-                    background-color: #dbeafe;
-                    color: #1d4ed8;
-                    border-radius: 50%;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 16px;
-                    font-weight: 800;
-                    margin-right: 16px;
-                ">
-                    {number}
-                </div>
+            col1, col2 = st.columns([1, 12])
 
-                <div style="flex: 1;">
+            with col1:
 
-                    <div style="
-                        color: #172554;
-                        font-size: 16px;
-                        font-weight: 700;
-                        margin-bottom: 6px;
-                    ">
-                        {heading}
-                    </div>
+                st.markdown(f"### {i}")
 
-                    <div style="
-                        color: #475569;
-                        font-size: 14px;
-                        line-height: 1.6;
-                    ">
-                        {description}
-                    </div>
+            with col2:
 
-                </div>
+                st.markdown(f"**{title}**")
 
-            </div>
-        """)
-
-        st.markdown(
-            workflow_html,
-            unsafe_allow_html=True
-        )
+                st.write(description)
 
     # ANN ARCHITECTURE
 
@@ -1143,6 +1140,7 @@ elif page == "About Project":
             "Dropout",
             "Output"
         ],
+
         "Configuration": [
             "100 features",
             "128 neurons, ReLU",
@@ -1187,9 +1185,9 @@ st.markdown("---")
 
 st.markdown(
     """
-    <div class="footer-text">
-        Airline Complaint Classification System |
-        Built using NLP, Word2Vec, ANN and Streamlit
+    <div class="footer">
+        AeroNLP - Airline Complaint Intelligence<br>
+        Built using Python, NLP, Word2Vec, ANN and Streamlit
     </div>
     """,
     unsafe_allow_html=True

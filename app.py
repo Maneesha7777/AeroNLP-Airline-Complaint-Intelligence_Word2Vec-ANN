@@ -1,3 +1,4 @@
+
 import os
 import re
 import html
@@ -34,6 +35,8 @@ st.markdown("""
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+/* GENERAL APPLICATION */
+
 html, body, [class*="css"] {
     font-family: 'Inter', sans-serif;
 }
@@ -41,6 +44,34 @@ html, body, [class*="css"] {
 .stApp {
     background-color: #f5f7fb;
 }
+
+/* MAIN CONTENT TEXT */
+
+.stApp section[data-testid="stMain"] {
+    color: #1e293b !important;
+}
+
+.stApp section[data-testid="stMain"] .stMarkdown,
+.stApp section[data-testid="stMain"] .stMarkdown p,
+.stApp section[data-testid="stMain"] .stMarkdown li,
+.stApp section[data-testid="stMain"] .stMarkdown ol,
+.stApp section[data-testid="stMain"] .stMarkdown ul,
+.stApp section[data-testid="stMain"] .stMarkdown strong,
+.stApp section[data-testid="stMain"] .stMarkdown b {
+    color: #1e293b !important;
+}
+
+/* HEADINGS */
+
+.stApp section[data-testid="stMain"] h1,
+.stApp section[data-testid="stMain"] h2,
+.stApp section[data-testid="stMain"] h3,
+.stApp section[data-testid="stMain"] h4 {
+    color: #14213d !important;
+    font-weight: 700;
+}
+
+/* SIDEBAR */
 
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #101c3a 0%, #1c3159 100%);
@@ -50,18 +81,34 @@ html, body, [class*="css"] {
     color: white !important;
 }
 
+/* MAIN TITLE */
+
 .main-title {
     font-size: 34px;
     font-weight: 800;
-    color: #14213d;
+    color: #14213d !important;
     margin-bottom: 5px;
 }
 
+/* SUBTITLE */
+
 .subtitle {
-    color: #64748b;
+    color: #64748b !important;
     font-size: 15px;
     margin-bottom: 25px;
 }
+
+/* SECTION TITLE */
+
+.section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #172554 !important;
+    margin-top: 20px;
+    margin-bottom: 15px;
+}
+
+/* METRIC CARDS */
 
 .metric-card {
     background: white;
@@ -72,25 +119,19 @@ html, body, [class*="css"] {
 }
 
 .metric-label {
-    color: #64748b;
+    color: #64748b !important;
     font-size: 14px;
     font-weight: 600;
 }
 
 .metric-value {
-    color: #172554;
+    color: #172554 !important;
     font-size: 30px;
     font-weight: 800;
     margin-top: 8px;
 }
 
-.section-title {
-    font-size: 22px;
-    font-weight: 700;
-    color: #172554;
-    margin-top: 20px;
-    margin-bottom: 15px;
-}
+/* RESULT CARD */
 
 .result-card {
     background: white;
@@ -101,16 +142,18 @@ html, body, [class*="css"] {
 }
 
 .result-category {
-    color: #172554;
+    color: #172554 !important;
     font-size: 26px;
     font-weight: 800;
 }
 
 .result-confidence {
-    color: #0f766e;
+    color: #0f766e !important;
     font-size: 19px;
     font-weight: 700;
 }
+
+/* INFORMATION CARDS */
 
 .info-card {
     background: white;
@@ -118,11 +161,37 @@ html, body, [class*="css"] {
     border-radius: 12px;
     border: 1px solid #e2e8f0;
     margin-bottom: 15px;
+    color: #1e293b !important;
 }
+
+.info-card b,
+.info-card h2 {
+    color: #172554 !important;
+}
+
+/* INPUT FIELDS */
+
+.stApp section[data-testid="stMain"] textarea,
+.stApp section[data-testid="stMain"] input {
+    color: #1e293b !important;
+}
+
+.stApp section[data-testid="stMain"] label,
+.stApp section[data-testid="stMain"] [data-testid="stWidgetLabel"] {
+    color: #1e293b !important;
+}
+
+/* DATAFRAMES */
+
+.stApp section[data-testid="stMain"] [data-testid="stDataFrame"] {
+    color: #1e293b !important;
+}
+
+/* BUTTONS */
 
 div.stButton > button {
     background: #1d4ed8;
-    color: white;
+    color: white !important;
     border: none;
     border-radius: 9px;
     padding: 10px 22px;
@@ -131,7 +200,29 @@ div.stButton > button {
 
 div.stButton > button:hover {
     background: #1e40af;
-    color: white;
+    color: white !important;
+}
+
+/* EXPANDER */
+
+.stApp section[data-testid="stMain"] [data-testid="stExpander"] {
+    color: #1e293b !important;
+}
+
+/* DOWNLOAD BUTTON */
+
+.stApp section[data-testid="stMain"] .stDownloadButton button {
+    background: #1d4ed8;
+    color: white !important;
+    border-radius: 9px;
+}
+
+/* FOOTER */
+
+.footer-text {
+    text-align: center;
+    color: #64748b !important;
+    padding: 10px;
 }
 
 </style>
@@ -226,6 +317,7 @@ except Exception as e:
 stop_words = set(stopwords.words("english"))
 
 # Preserve negation words because they can change complaint meaning.
+
 negation_words = {
     "no", "nor", "not", "never",
     "dont", "cant", "cannot"
@@ -413,7 +505,9 @@ with st.sidebar:
 
     st.markdown("---")
 
-    st.caption("Airline Complaint Classification | NLP + ANN")
+    st.caption(
+        "Airline Complaint Classification | NLP + ANN"
+    )
 
 
 # =========================================================
@@ -872,30 +966,64 @@ elif page == "About Project":
         unsafe_allow_html=True
     )
 
-    st.markdown("""
-    1. **Complaint Input:** User enters an airline complaint.
+    workflow_steps = [
+        ("1", "Complaint Input", "User enters an airline complaint."),
+        ("2", "Text Cleaning", "Removes URLs, mentions, numbers, special characters, and unnecessary spaces."),
+        ("3", "Tokenization", "Converts the cleaned sentence into tokens."),
+        ("4", "Stopword Removal", "Removes common English stopwords while preserving negation words."),
+        ("5", "Word2Vec Embedding", "Converts words into numerical vectors."),
+        ("6", "Sentence Vector", "Calculates the mean of available word vectors."),
+        ("7", "Feature Scaling", "Applies the saved StandardScaler."),
+        ("8", "ANN Classification", "Predicts probabilities for the five complaint categories."),
+        ("9", "Final Output", "Displays the predicted category and confidence score.")
+    ]
 
-    2. **Text Cleaning:** Removes URLs, mentions, numbers,
-       special characters, and unnecessary spaces.
+    for number, heading, description in workflow_steps:
 
-    3. **Tokenization:** Converts the cleaned sentence into tokens.
+        st.markdown(
+            f"""
+            <div style="
+                display: flex;
+                align-items: flex-start;
+                background: #ffffff;
+                border: 1px solid #dbe3ef;
+                border-left: 5px solid #2563eb;
+                border-radius: 10px;
+                padding: 16px 18px;
+                margin-bottom: 12px;
+                box-shadow: 0 2px 7px rgba(0,0,0,0.035);
+            ">
+                <div style="
+                    min-width: 34px;
+                    height: 34px;
+                    background: #dbeafe;
+                    color: #1d4ed8;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: 800;
+                    margin-right: 15px;
+                ">{number}</div>
 
-    4. **Stopword Removal:** Removes common English stopwords
-       while preserving negation words.
+                <div>
+                    <div style="
+                        color: #172554;
+                        font-size: 16px;
+                        font-weight: 700;
+                        margin-bottom: 5px;
+                    ">{heading}</div>
 
-    5. **Word2Vec Embedding:** Converts words into numerical vectors.
-
-    6. **Sentence Vector:** Calculates the mean of available
-       word vectors.
-
-    7. **Feature Scaling:** Applies the saved StandardScaler.
-
-    8. **ANN Classification:** Predicts probabilities for
-       the five complaint categories.
-
-    9. **Final Output:** Displays the predicted category and
-       confidence score.
-    """)
+                    <div style="
+                        color: #475569;
+                        font-size: 14px;
+                        line-height: 1.6;
+                    ">{description}</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
     st.markdown(
         '<div class="section-title">ANN Architecture</div>',
@@ -954,7 +1082,7 @@ st.markdown("---")
 
 st.markdown(
     """
-    <div style="text-align:center; color:#64748b; padding:10px;">
+    <div class="footer-text">
         Airline Complaint Classification System |
         Built using NLP, Word2Vec, ANN and Streamlit
     </div>
